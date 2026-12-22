@@ -1,0 +1,62 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Données Spotify extraites des fichiers JSON et stockées au format Parquet."
+    tables:
+      - name: playlists
+        description: "Une ligne par playlist Spotify."
+        meta:
+          external_location: "read_parquet('./silver/*_playlists.parquet')"
+        columns:
+          - name: playlist_id
+            data_type: INTEGER
+            description: "Identifiant de la playlist dans le jeu de données."
+          - name: playlist_name
+            data_type: VARCHAR
+            description: "Nom de la playlist."
+          - name: num_tracks
+            data_type: INTEGER
+            description: "Nombre de morceaux dans la playlist."
+          - name: num_albums
+            data_type: INTEGER
+            description: "Nombre d'albums distincts dans la playlist."
+          - name: num_followers
+            data_type: INTEGER
+            description: "Nombre d'abonnés à la playlist."
+          - name: modified_at
+            data_type: BIGINT
+            description: "Date de dernière modification, exprimée en secondes depuis l'époque Unix."
+
+      - name: tracks
+        description: "Une ligne par occurrence d'un morceau dans une playlist."
+        meta:
+          external_location: "read_parquet('./silver/*_tracks.parquet')"
+        columns:
+          - name: playlist_id
+            data_type: INTEGER
+            description: "Identifiant de la playlist contenant le morceau, lié à playlists.playlist_id."
+          - name: track_uri
+            data_type: VARCHAR
+            description: "URI Spotify du morceau."
+          - name: track_name
+            data_type: VARCHAR
+            description: "Titre du morceau."
+          - name: artist_name
+            data_type: VARCHAR
+            description: "Nom de l'artiste."
+          - name: artist_uri
+            data_type: VARCHAR
+            description: "URI Spotify de l'artiste."
+          - name: album_name
+            data_type: VARCHAR
+            description: "Nom de l'album."
+          - name: album_uri
+            data_type: VARCHAR
+            description: "URI Spotify de l'album."
+          - name: duration_ms
+            data_type: BIGINT
+            description: "Durée du morceau en millisecondes."
+          - name: position
+            data_type: INTEGER
+            description: "Position du morceau dans la playlist, à partir de zéro."

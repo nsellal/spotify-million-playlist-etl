@@ -1,0 +1,19 @@
+# Données (Spotify Million Playlist Dataset : non redistribuable)
+bronze/*
+silver/*
+gold/*
+!bronze/.gitkeep
+!silver/.gitkeep
+!gold/.gitkeep
+*.duckdb
+*.parquet
+
+# Environnement et artefacts
+.env
+.venv/
+target/
+logs/
+dbt_packages/
+.user.yml
+__pycache__/
+.DS_Store

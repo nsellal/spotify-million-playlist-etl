@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  # ---------------------------------------------------------------- staging
+  - name: stg_playlists
+    description: "Playlists de la couche silver, 1 ligne par playlist, avec modified_at converti en timestamp."
+    columns:
+      - name: playlist_id
+        description: "Identifiant unique de la playlist."
+        data_tests: [not_null, unique]
+      - name: modified_at_ts
+        description: "Date de dernière modification (timestamp)."
+
+  - name: stg_tracks
+    description: "Morceaux de la couche silver, 1 ligne par morceau dans une playlist, avec durée en secondes et en h:mm:ss."
+    columns:
+      - name: playlist_id
+        description: "Playlist contenant le morceau."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_playlists')
+                field: playlist_id
+      - name: track_uri
+        description: "URI Spotify du morceau."
+        data_tests: [not_null]
+      - name: duration_s
+        description: "Durée du morceau en secondes."
+      - name: duration_repr
+        description: "Durée du morceau au format h:mm:ss."
+
+  # ----------------------------------------------------------- intermediate
+  - name: int_love_playlists
+    description: "Playlists dont le nom contient « love » (ILIKE '%love%', donc aussi lovely, loved…)."
+    columns:
+      - name: playlist_id
+        data_tests: [not_null, unique]
+
+  - name: int_track_popularity
+    description: "1 ligne par titre : durée moyenne, nombre de playlists, nombre d'occurrences et rang de popularité unique."
+    columns:
+      - name: track_uri
+        data_tests: [not_null, unique]
+      - name: nb_playlists
+        description: "Nombre de playlists distinctes contenant le titre."
+      - name: nb_occurrences
+        description: "Nombre total d'apparitions (doublons inclus)."
+      - name: rang_popularite
+        description: "Rang unique (nb_playlists, puis nb_occurrences, puis track_uri)."
+        data_tests: [not_null, unique]
+
+  # ------------------------------------------------------------------ marts
+  - name: top_20_love_tracks
+    description: "Top 20 des titres présents dans le plus grand nombre de playlists « love »."
+    columns:
+      - name: track_uri
+        data_tests: [not_null, unique]
+      - name: nb_playlists
+        description: "Nombre de playlists « love » distinctes (critère de tri)."
+        data_tests: [not_null]
+      - name: nb_occurrences
+        description: "Nombre d'apparitions (départage)."
+
+  - name: top_20_love_artists
+    description: "Top 20 des artistes (par artist_uri) présents dans le plus grand nombre de playlists « love »."
+    columns:
+      - name: artist_uri
+        data_tests: [not_null, unique]
+      - name: nb_playlists
+        description: "Nombre de playlists « love » distinctes (critère de tri)."
+        data_tests: [not_null]
+      - name: nb_occurrences
+        description: "Nombre d'apparitions (départage)."
+      - name: nb_titres_distincts
+        description: "Nombre de titres différents de l'artiste dans ces playlists."
+
+  - name: duree_moyenne_top_tracks
+    description: "Durée moyenne et médiane du top 10 / 100 / 1 000 comparée à l'ensemble des titres (trier par ordre)."
+    columns:
+      - name: ordre
+        data_tests: [not_null, unique]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Top 10', 'Top 100', 'Top 1 000', 'Tous les titres']
+
+  - name: beyonce_tracks
+    description: "Apparitions des titres de Beyoncé (filtre sur artist_uri)."
+    columns:
+      - name: artist_uri
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['spotify:artist:6vWDO969PvNqNYHIOW5v0m']
+
+  - name: drake_tracks
+    description: "Apparitions des titres de Drake (filtre sur artist_uri, sans homonymes)."
+    columns:
+      - name: artist_uri
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['spotify:artist:3TVXtAsR1Inumwj472S9r4']
